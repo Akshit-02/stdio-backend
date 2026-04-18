@@ -1,0 +1,30 @@
+type LoyaltyTransaction @aws_cognito_user_pools {
+  id: ID!
+  customerId: ID!
+
+  customerName: String
+  orderId: ID
+
+  txnType: LoyaltyTxnType!
+  points: Int!
+  balanceAfterTxn: Int
+
+  reason: String
+  expiryDate: AWSDate
+
+  createdBy: String
+  createdAt: AWSDateTime!
+}
+
+type LoyaltyTransactionConnection @aws_cognito_user_pools {
+  items: [LoyaltyTransaction]
+  nextToken: String
+}
+
+type Query {
+  getLoyaltyTransactions(
+    customerId: ID!
+    limit: Int
+    nextToken: String
+  ): LoyaltyTransactionConnection
+}

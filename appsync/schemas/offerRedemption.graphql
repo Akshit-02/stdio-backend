@@ -1,0 +1,25 @@
+type OfferRedemption @aws_cognito_user_pools {
+  id: ID!
+  offerId: ID!
+  code: String!
+
+  orderId: ID
+  customerId: ID
+  customerName: String
+
+  discountAmount: Float!
+  redeemedAt: AWSDateTime!
+}
+
+type OfferRedemptionConnection @aws_cognito_user_pools {
+  items: [OfferRedemption]
+  nextToken: String
+}
+
+type Query {
+  getOfferRedemptions(
+    offerId: ID!
+    limit: Int
+    nextToken: String
+  ): OfferRedemptionConnection @aws_cognito_user_pools
+}

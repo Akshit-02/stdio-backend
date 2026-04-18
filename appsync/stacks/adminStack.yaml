@@ -1,0 +1,122 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Common functions + resolvers
+
+Parameters:
+  Environment:
+    Type: String
+  StackName:
+    Type: String
+  LogLevel:
+    Type: String
+  LambdaRoleArn:
+    Type: String
+  GraphQLApiId:
+    Type: String
+  AppSyncLambdaInvokeRoleArn:
+    Type: String
+  CommonLambdaLayer:
+    Type: String
+  LoggerLayer:
+    Type: String
+  DynamoDBLayer:
+    Type: String
+  CustomerTableName:
+    Type: String
+  LoyaltyTransactionTableName:
+    Type: String
+  OfferTableName:
+    Type: String
+  OfferRedemptionTableName:
+    Type: String
+  ExpenseTableName:
+    Type: String
+  PurchaseTableName:
+    Type: String
+  PurchaseItemTableName:
+    Type: String
+  SupplierTableName:
+    Type: String
+  StaffTableName:
+    Type: String
+  ProductsTableName:
+    Type: String
+  ProductCategoryTableName:
+    Type: String
+  StockLedgerTableName:
+    Type: String
+  OrderTableName:
+    Type: String
+  OrderItemTableName:
+    Type: String
+
+Metadata:
+  Anchors:
+    ResolverRuntime: &ResolverRuntime
+      Name: APPSYNC_JS
+      RuntimeVersion: 1.0.0
+
+    ResolverCode: &ResolverCode |
+      export function request(ctx) {
+        return {
+          operation: 'Invoke',
+          payload: {
+            fieldName: ctx.info.fieldName,
+            arguments: ctx.arguments,
+            identity: ctx.identity,
+            source: ctx.source,
+            request: ctx.request,
+            prev: ctx.prev
+          }
+        }
+      }
+
+      export function response(ctx) {
+        if (ctx.error) {
+          util.error(ctx.error.message, ctx.error.type)
+        }
+        return ctx.result
+      }
+
+Resources:
+  AdminLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${StackName}-admin-lambda"
+      CodeUri: ../handlers/adminLambda
+      Handler: index.handler
+      Role: !Ref LambdaRoleArn
+      Runtime: nodejs20.x
+      Timeout: 900
+      Layers:
+        - !Ref CommonLambdaLayer
+        - !Ref LoggerLayer
+        - !Ref DynamoDBLayer
+      Environment:
+        Variables:
+          LOG_LEVEL: !Ref LogLevel
+          ENVIRONMENT: !Ref Environment
+          CUSTOMER_TABLE_NAME: !Ref CustomerTableName
+          LOYALTY_TRANSACTION_TABLE_NAME: !Ref LoyaltyTransactionTableName
+          OFFER_TABLE_NAME: !Ref OfferTableName
+          OFFER_REDEMPTION_TABLE_NAME: !Ref OfferRedemptionTableName
+          EXPENSE_TABLE_NAME: !Ref ExpenseTableName
+          PURCHASE_TABLE_NAME: !Ref PurchaseTableName
+          PURCHASE_ITEM_TABLE_NAME: !Ref PurchaseItemTableName
+          SUPPLIER_TABLE_NAME: !Ref SupplierTableName
+          STAFF_TABLE_NAME: !Ref StaffTableName
+          PRODUCTS_TABLE_NAME: !Ref ProductsTableName
+          PRODUCT_CATEGORY_TABLE_NAME: !Ref ProductCategoryTableName
+          STOCK_LEDGER_TABLE_NAME: !Ref StockLedgerTableName
+          ORDER_TABLE_NAME: !Ref OrderTableName
+          ORDER_ITEM_TABLE_NAME: !Ref OrderItemTableName
+
+  AdminLambdaDataSource:
+    Type: AWS::AppSync::DataSource
+    Properties:
+      ApiId: !Ref GraphQLApiId
+      Name: AdminLambdaDataSource
+      Type: AWS_LAMBDA
+      ServiceRoleArn: !Ref AppSyncLambdaInvokeRoleArn
+      LambdaConfig:
+        LambdaFunctionArn: !GetAtt AdminLambda.Arn

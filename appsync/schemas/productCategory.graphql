@@ -1,0 +1,84 @@
+type ProductCategory @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  name: String!
+  slug: String!
+  code: String
+
+  # Hierarchy
+  parentCategoryId: ID
+  level: Int
+
+  # UI / Sorting
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+
+  # Stats (optional cached values)
+  productCount: Int
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+input CreateProductCategoryInput {
+  name: String!
+  slug: String!
+  code: String
+
+  parentCategoryId: ID
+  level: Int
+
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+
+  status: Status
+}
+
+input UpdateProductCategoryInput {
+  id: ID!
+
+  name: String
+  slug: String
+  code: String
+
+  parentCategoryId: ID
+  level: Int
+
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+  productCount: Int
+
+  status: Status
+}
+
+type ProductCategoryConnection @aws_cognito_user_pools {
+  items: [ProductCategory]
+  nextToken: String
+}
+
+type Query {
+  getProductCategory(id: ID!): ProductCategory @aws_cognito_user_pools
+
+  listProductCategories(
+    limit: Int
+    nextToken: String
+  ): ProductCategoryConnection @aws_cognito_user_pools
+}
+
+type Mutation {
+  createProductCategory(input: CreateProductCategoryInput!): ProductCategory
+    @aws_cognito_user_pools
+
+  updateProductCategory(input: UpdateProductCategoryInput!): ProductCategory
+    @aws_cognito_user_pools
+}

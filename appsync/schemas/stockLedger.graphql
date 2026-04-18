@@ -1,0 +1,79 @@
+type StockLedger @aws_cognito_user_pools {
+  id: ID!
+
+  # Product Info
+  productId: ID!
+  productName: String!
+  sku: String
+  categoryId: ID
+  categoryName: String
+
+  # Movement Info
+  txnType: StockTxnType!
+  direction: String! # IN / OUT
+  qty: Int!
+
+  # Balances
+  beforeQty: Int!
+  afterQty: Int!
+
+  # Costing
+  unitCost: Float
+  totalValue: Float
+
+  # Reference
+  referenceId: ID
+  referenceType: String # ORDER / PURCHASE / RETURN / ADJUSTMENT / DAMAGE
+  referenceNumber: String
+
+  # Reason
+  reason: String
+  notes: String
+
+  # Batch / Expiry (optional future use)
+  batchNumber: String
+  expiryDate: AWSDate
+
+  # Audit
+  createdAt: AWSDateTime!
+  createdBy: String
+}
+
+type StockLedgerConnection @aws_cognito_user_pools {
+  items: [StockLedger]
+  nextToken: String
+}
+
+input CreateStockEntryInput {
+  productId: ID!
+  productName: String!
+  sku: String
+
+  categoryId: ID
+  categoryName: String
+
+  txnType: StockTxnType!
+  direction: String!
+  qty: Int!
+
+  beforeQty: Int!
+  afterQty: Int!
+
+  unitCost: Float
+  totalValue: Float
+
+  referenceId: ID
+  referenceType: String
+  referenceNumber: String
+
+  reason: String
+  notes: String
+
+  batchNumber: String
+  expiryDate: AWSDate
+}
+
+type Mutation {
+  createStockEntry(input: CreateStockEntryInput!): StockLedger
+    @aws_cognito_user_pools
+}

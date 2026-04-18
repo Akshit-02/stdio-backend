@@ -1,0 +1,139 @@
+type Supplier @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  supplierCode: String
+  name: String!
+  contactPerson: String
+  phone: String!
+  alternatePhone: String
+  email: String
+  website: String
+
+  # Business Details
+  gstNumber: String
+  panNumber: String
+
+  # Address
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+
+  # Commercial Terms
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+  currentPayable: Float
+
+  # Product Scope
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+
+  # Performance Stats
+  totalPurchases: Float
+  totalOrders: Int
+  lastPurchaseAt: AWSDateTime
+  rating: Float
+
+  # Attachments
+  notes: String
+  documentUrls: [String]
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type SupplierConnection @aws_cognito_user_pools {
+  items: [Supplier]
+  nextToken: String
+}
+
+input CreateSupplierInput {
+  supplierCode: String
+  name: String!
+  contactPerson: String
+  phone: String!
+  alternatePhone: String
+  email: String
+  website: String
+
+  gstNumber: String
+  panNumber: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+
+  notes: String
+  documentUrls: [String]
+
+  status: Status
+}
+
+input UpdateSupplierInput {
+  id: ID!
+
+  supplierCode: String
+  name: String
+  contactPerson: String
+  phone: String
+  alternatePhone: String
+  email: String
+  website: String
+
+  gstNumber: String
+  panNumber: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+  currentPayable: Float
+
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+
+  rating: Float
+  notes: String
+  documentUrls: [String]
+
+  status: Status
+}
+
+type Query {
+  getSupplier(id: ID!): Supplier @aws_cognito_user_pools
+
+  listSuppliers(limit: Int, nextToken: String): SupplierConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createSupplier(input: CreateSupplierInput!): Supplier @aws_cognito_user_pools
+
+  updateSupplier(input: UpdateSupplierInput!): Supplier @aws_cognito_user_pools
+}

@@ -1,0 +1,16 @@
+{
+  "name": "studio",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@aws-crypto/client-node": "^4.2.0",    
+    "uuidv4": "^6.2.13"
+  }
+}

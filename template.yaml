@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Sample SAM Template for studio-be
+
+Parameters:
+  Environment:
+    Type: String
+    Default: develop
+  StackName:
+    Type: String
+    Default: studio
+  LogLevel:
+    Type: String
+
+Resources:
+  LambdaLayers:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./layers/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        StackName: !Ref StackName
+
+  Cognito:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./cognito/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        StackName: !Ref StackName
+        LogLevel: !Ref LogLevel
+
+  DynamoDB:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./dynamoDb/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        StackName: !Ref StackName
+        LogLevel: !Ref LogLevel
+
+  AppSync:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./appsync/template.yaml
+      Parameters:
+        Environment: !Ref Environment
+        StackName: !Ref StackName
+        LogLevel: !Ref LogLevel
+        CommonLambdaLayer: !GetAtt LambdaLayers.Outputs.CommonLambdaLayer
+        LoggerLayer: !GetAtt LambdaLayers.Outputs.LoggerLayer
+        DynamoDBLayer: !GetAtt LambdaLayers.Outputs.DynamoDBLayer
+        AdminUserPoolId: !GetAtt Cognito.Outputs.AdminUserPoolId
+        CustomerTableName: !GetAtt DynamoDB.Outputs.CustomerTableName
+        LoyaltyTransactionTableName: !GetAtt DynamoDB.Outputs.LoyaltyTransactionTableName
+        OfferTableName: !GetAtt DynamoDB.Outputs.OfferTableName
+        OfferRedemptionTableName: !GetAtt DynamoDB.Outputs.OfferRedemptionTableName
+        ExpenseTableName: !GetAtt DynamoDB.Outputs.ExpenseTableName
+        PurchaseTableName: !GetAtt DynamoDB.Outputs.PurchaseTableName
+        PurchaseItemTableName: !GetAtt DynamoDB.Outputs.PurchaseItemTableName
+        SupplierTableName: !GetAtt DynamoDB.Outputs.SupplierTableName
+        StaffTableName: !GetAtt DynamoDB.Outputs.StaffTableName
+        ProductsTableName: !GetAtt DynamoDB.Outputs.ProductsTableName
+        ProductCategoryTableName: !GetAtt DynamoDB.Outputs.ProductCategoryTableName
+        StockLedgerTableName: !GetAtt DynamoDB.Outputs.StockLedgerTableName
+        OrderTableName: !GetAtt DynamoDB.Outputs.OrderTableName
+        OrderItemTableName: !GetAtt DynamoDB.Outputs.OrderItemTableName
+
+  S3Bucket:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./s3/template.yaml
+      Parameters:
+        StackName: !Ref StackName

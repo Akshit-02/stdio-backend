@@ -1,0 +1,26 @@
+type OrderItem @aws_cognito_user_pools {
+  id: ID!
+  orderId: ID!
+
+  productId: ID!
+  productName: String!
+  sku: String
+  barcode: String
+
+  qty: Int!
+  unitPrice: Float!
+  mrp: Float
+
+  discountAmount: Float
+  taxPercent: Float
+  taxAmount: Float
+
+  lineTotal: Float!
+
+  createdAt: AWSDateTime!
+}
+
+type OrderItemConnection @aws_cognito_user_pools {
+  items: [OrderItem]
+  nextToken: String
+}

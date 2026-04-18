@@ -1,0 +1,122 @@
+type Order @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  orderNumber: String!
+  invoiceNumber: String
+
+  # Customer
+  customerId: ID
+  customerName: String
+  customerPhone: String
+
+  # Billing
+  subtotal: Float!
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+
+  # Payment
+  paidAmount: Float
+  dueAmount: Float
+  paymentStatus: PaymentStatus!
+  paymentMode: PaymentMode
+
+  # Order State
+  orderStatus: OrderStatus!
+  source: String # POS / WHATSAPP / INSTAGRAM / WALK_IN
+  # Meta
+  notes: String
+  tags: [String]
+
+  # Stats
+  totalItems: Int
+  totalQty: Int
+
+  # Audit
+  createdBy: String
+  createdById: ID
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type OrderConnection @aws_cognito_user_pools {
+  items: [Order]
+  nextToken: String
+}
+
+input CreateOrderInput {
+  orderNumber: String!
+  invoiceNumber: String
+
+  customerId: ID
+  customerName: String
+  customerPhone: String
+
+  subtotal: Float!
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+
+  paidAmount: Float
+  dueAmount: Float
+
+  paymentStatus: PaymentStatus
+  paymentMode: PaymentMode
+
+  orderStatus: OrderStatus
+  source: String
+
+  notes: String
+  tags: [String]
+
+  totalItems: Int
+  totalQty: Int
+}
+
+input UpdateOrderInput {
+  id: ID!
+
+  customerId: ID
+  customerName: String
+  customerPhone: String
+
+  subtotal: Float
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float
+
+  paidAmount: Float
+  dueAmount: Float
+  paymentStatus: PaymentStatus
+  paymentMode: PaymentMode
+
+  orderStatus: OrderStatus
+  notes: String
+  tags: [String]
+}
+
+type Query {
+  getOrder(id: ID!): Order @aws_cognito_user_pools
+
+  listOrders(limit: Int, nextToken: String): OrderConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createOrder(input: CreateOrderInput!): Order @aws_cognito_user_pools
+
+  updateOrder(input: UpdateOrderInput!): Order @aws_cognito_user_pools
+}

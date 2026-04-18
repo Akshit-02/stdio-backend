@@ -1,0 +1,83 @@
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+  DISCONTINUED
+}
+
+enum UnitType {
+  PCS
+  BOX
+  PACKET
+  KG
+  GM
+  LTR
+  ML
+  SET
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  SPLIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  DRAFT
+  COMPLETED
+  CANCELLED
+  RETURNED
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  CASHIER
+  STAFF
+}
+
+enum ExpenseType {
+  RENT
+  SALARY
+  TRANSPORT
+  UTILITIES
+  PURCHASE
+  MARKETING
+  OTHER
+}
+
+enum LoyaltyTxnType {
+  EARNED
+  REDEEMED
+  EXPIRED
+  ADJUSTED
+}
+
+enum DiscountType {
+  FLAT
+  PERCENTAGE
+}
+
+enum StockTxnType {
+  SALE
+  PURCHASE
+  RETURN
+  DAMAGE
+  ADJUSTMENT
+  OPENING
+}

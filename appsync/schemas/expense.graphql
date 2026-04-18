@@ -1,0 +1,123 @@
+type Expense @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  title: String!
+  description: String
+
+  # Classification
+  expenseType: ExpenseType!
+  subCategory: String
+
+  # Amount
+  amount: Float!
+  taxAmount: Float
+  totalAmount: Float
+
+  # Payment Info
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+
+  # Dates
+  expenseDate: AWSDate!
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+
+  # Attachments
+  billImageUrl: String
+
+  # Recurring
+  isRecurring: Boolean
+  recurringFrequency: String
+
+  # Notes
+  notes: String
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type ExpenseConnection @aws_cognito_user_pools {
+  items: [Expense]
+  nextToken: String
+}
+
+input CreateExpenseInput {
+  title: String!
+  description: String
+
+  expenseType: ExpenseType!
+  subCategory: String
+
+  amount: Float!
+  taxAmount: Float
+  totalAmount: Float
+
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+
+  expenseDate: AWSDate!
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+
+  billImageUrl: String
+
+  isRecurring: Boolean
+  recurringFrequency: String
+
+  notes: String
+
+  status: Status
+}
+
+input UpdateExpenseInput {
+  id: ID!
+
+  title: String
+  description: String
+
+  expenseType: ExpenseType
+  subCategory: String
+
+  amount: Float
+  taxAmount: Float
+  totalAmount: Float
+
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+
+  expenseDate: AWSDate
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+
+  billImageUrl: String
+
+  isRecurring: Boolean
+  recurringFrequency: String
+
+  notes: String
+
+  status: Status
+}
+
+type Query {
+  getExpense(id: ID!): Expense @aws_cognito_user_pools
+
+  listExpenses(limit: Int, nextToken: String): ExpenseConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createExpense(input: CreateExpenseInput!): Expense @aws_cognito_user_pools
+
+  updateExpense(input: UpdateExpenseInput!): Expense @aws_cognito_user_pools
+}

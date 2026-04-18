@@ -1,0 +1,28 @@
+{
+  "name": "studio",
+  "version": "1.0.0",
+  "description": "This project contains source code and supporting files for a serverless application that you can deploy with the SAM CLI. It includes the following files and folders.",
+  "homepage": "https://github.com/studio-Creator/studio-BE#readme",
+  "bugs": {
+    "url": "https://github.com/studio-Creator/studio-BE/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Akshit-02/studio-backend.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "generateSchema.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@graphql-tools/load-files": "^7.0.1",
+    "@graphql-tools/merge": "^9.0.24",
+    "fs": "^0.0.1-security",
+    "graphql": "^16.10.0",
+    "path": "^0.12.7",
+    "url": "^0.11.4"
+  }
+}

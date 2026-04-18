@@ -1,0 +1,116 @@
+type Product @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  name: String!
+  slug: String
+  sku: String!
+  barcode: String
+
+  # Category
+  categoryId: ID
+  categoryName: String
+  brand: String
+
+  # Pricing
+  purchasePrice: Float!
+  sellingPrice: Float!
+  mrp: Float
+  taxPercent: Float
+
+  # Inventory
+  currentQty: Int!
+  reservedQty: Int
+  availableQty: Int!
+  reorderLevel: Int
+  stockValue: Float
+  unit: UnitType!
+
+  # Meta
+  imageUrl: String
+  description: String
+  tags: [String]
+
+  # Status
+  status: ProductStatus!
+
+  # Auditing
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+input CreateProductInput {
+  name: String!
+  slug: String
+  sku: String!
+  barcode: String
+
+  categoryId: ID
+  categoryName: String
+  brand: String
+
+  purchasePrice: Float!
+  sellingPrice: Float!
+  mrp: Float
+  taxPercent: Float
+
+  stockQty: Int!
+  reservedQty: Int
+  reorderLevel: Int
+  unit: UnitType!
+
+  imageUrl: String
+  description: String
+  tags: [String]
+
+  status: ProductStatus
+}
+
+input UpdateProductInput {
+  id: ID!
+
+  name: String
+  slug: String
+  sku: String
+  barcode: String
+
+  categoryId: ID
+  categoryName: String
+  brand: String
+
+  purchasePrice: Float
+  sellingPrice: Float
+  mrp: Float
+  taxPercent: Float
+
+  stockQty: Int
+  reservedQty: Int
+  reorderLevel: Int
+  unit: UnitType
+
+  imageUrl: String
+  description: String
+  tags: [String]
+
+  status: ProductStatus
+}
+
+type ProductConnection @aws_cognito_user_pools {
+  items: [Product]
+  nextToken: String
+}
+
+type Query {
+  getProduct(id: ID!): Product @aws_cognito_user_pools
+
+  listProducts(limit: Int, nextToken: String): ProductConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createProduct(input: CreateProductInput!): Product @aws_cognito_user_pools
+
+  updateProduct(input: UpdateProductInput!): Product @aws_cognito_user_pools
+}

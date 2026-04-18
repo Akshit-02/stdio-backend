@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Lambda layer for studio
+
+Parameters:
+  Environment:
+    Type: String
+    Default: develop
+  StackName:
+    Type: String
+    Default: studio
+
+Resources:
+  CommonLambdaLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub "${StackName}-common-lambda-layer"
+      Description: Dependencies for lambda
+      ContentUri: common
+      CompatibleRuntimes:
+        - nodejs20.x
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  LoggerLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub "${StackName}-logger-layer"
+      Description: Dependencies for lambda
+      ContentUri: logger/
+      CompatibleRuntimes:
+        - nodejs20.x
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  DynamoDBLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub "${StackName}-dynamodb-layer"
+      Description: DynamoDB
+      ContentUri: dynamodb
+      CompatibleRuntimes:
+        - nodejs20.x
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+    Metadata:
+      BuildMethod: nodejs20.x
+
+Outputs:
+  CommonLambdaLayer:
+    Value: !Ref CommonLambdaLayer
+  LoggerLayer:
+    Value: !Ref LoggerLayer
+  DynamoDBLayer:
+    Value: !Ref DynamoDBLayer

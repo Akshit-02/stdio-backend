@@ -1,0 +1,1018 @@
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+  DISCONTINUED
+}
+
+enum UnitType {
+  PCS
+  BOX
+  PACKET
+  KG
+  GM
+  LTR
+  ML
+  SET
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  SPLIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  DRAFT
+  COMPLETED
+  CANCELLED
+  RETURNED
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  CASHIER
+  STAFF
+}
+
+enum ExpenseType {
+  RENT
+  SALARY
+  TRANSPORT
+  UTILITIES
+  PURCHASE
+  MARKETING
+  OTHER
+}
+
+enum LoyaltyTxnType {
+  EARNED
+  REDEEMED
+  EXPIRED
+  ADJUSTED
+}
+
+enum DiscountType {
+  FLAT
+  PERCENTAGE
+}
+
+enum StockTxnType {
+  SALE
+  PURCHASE
+  RETURN
+  DAMAGE
+  ADJUSTMENT
+  OPENING
+}
+
+type Customer @aws_cognito_user_pools {
+  id: ID!
+  name: String!
+  phone: String!
+  email: String
+  gender: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  birthday: AWSDate
+  anniversary: AWSDate
+  totalSpent: Float
+  totalOrders: Int
+  avgOrderValue: Float
+  lastOrderAt: AWSDateTime
+  visitCount: Int
+  loyaltyPoints: Int
+  loyaltyTier: String
+  lifetimeEarnedPoints: Int
+  lifetimeRedeemedPoints: Int
+  tags: [String]
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type CustomerConnection @aws_cognito_user_pools {
+  items: [Customer]
+  nextToken: String
+}
+
+input CreateCustomerInput {
+  name: String!
+  phone: String!
+  email: String
+  gender: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  birthday: AWSDate
+  anniversary: AWSDate
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+  tags: [String]
+  status: Status
+}
+
+input UpdateCustomerInput {
+  id: ID!
+  name: String
+  phone: String
+  email: String
+  gender: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  birthday: AWSDate
+  anniversary: AWSDate
+  loyaltyPoints: Int
+  loyaltyTier: String
+  tags: [String]
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+  status: Status
+}
+
+type Query {
+  getCustomer(id: ID!): Customer @aws_cognito_user_pools
+  listCustomers(limit: Int, nextToken: String): CustomerConnection @aws_cognito_user_pools
+  getExpense(id: ID!): Expense @aws_cognito_user_pools
+  listExpenses(limit: Int, nextToken: String): ExpenseConnection @aws_cognito_user_pools
+  getLoyaltyTransactions(customerId: ID!, limit: Int, nextToken: String): LoyaltyTransactionConnection
+  getOffer(id: ID!): Offer @aws_cognito_user_pools
+  listOffers(limit: Int, nextToken: String): OfferConnection @aws_cognito_user_pools
+  validateOffer(input: ValidateOfferInput!): Offer @aws_cognito_user_pools
+  getOfferRedemptions(offerId: ID!, limit: Int, nextToken: String): OfferRedemptionConnection @aws_cognito_user_pools
+  getOrder(id: ID!): Order @aws_cognito_user_pools
+  listOrders(limit: Int, nextToken: String): OrderConnection @aws_cognito_user_pools
+  getProduct(id: ID!): Product @aws_cognito_user_pools
+  listProducts(limit: Int, nextToken: String): ProductConnection @aws_cognito_user_pools
+  getProductCategory(id: ID!): ProductCategory @aws_cognito_user_pools
+  listProductCategories(limit: Int, nextToken: String): ProductCategoryConnection @aws_cognito_user_pools
+  getPurchase(id: ID!): Purchase @aws_cognito_user_pools
+  listPurchases(limit: Int, nextToken: String): PurchaseConnection @aws_cognito_user_pools
+  getPurchaseItems(purchaseId: ID!, limit: Int, nextToken: String): PurchaseItemConnection @aws_cognito_user_pools
+  getStaff(id: ID!): Staff @aws_cognito_user_pools
+  listStaff(limit: Int, nextToken: String): StaffConnection @aws_cognito_user_pools
+  getSupplier(id: ID!): Supplier @aws_cognito_user_pools
+  listSuppliers(limit: Int, nextToken: String): SupplierConnection @aws_cognito_user_pools
+}
+
+type Mutation {
+  createCustomer(input: CreateCustomerInput!): Customer @aws_cognito_user_pools
+  updateCustomer(input: UpdateCustomerInput!): Customer @aws_cognito_user_pools
+  createExpense(input: CreateExpenseInput!): Expense @aws_cognito_user_pools
+  updateExpense(input: UpdateExpenseInput!): Expense @aws_cognito_user_pools
+  createOffer(input: CreateOfferInput!): Offer @aws_cognito_user_pools
+  updateOffer(input: UpdateOfferInput!): Offer @aws_cognito_user_pools
+  createOrder(input: CreateOrderInput!): Order @aws_cognito_user_pools
+  updateOrder(input: UpdateOrderInput!): Order @aws_cognito_user_pools
+  createProduct(input: CreateProductInput!): Product @aws_cognito_user_pools
+  updateProduct(input: UpdateProductInput!): Product @aws_cognito_user_pools
+  createProductCategory(input: CreateProductCategoryInput!): ProductCategory @aws_cognito_user_pools
+  updateProductCategory(input: UpdateProductCategoryInput!): ProductCategory @aws_cognito_user_pools
+  createPurchase(input: CreatePurchaseInput!): Purchase @aws_cognito_user_pools
+  updatePurchase(input: UpdatePurchaseInput!): Purchase @aws_cognito_user_pools
+  addPurchaseItem(input: AddPurchaseItemInput!): PurchaseItem @aws_cognito_user_pools
+  createStaff(input: CreateStaffInput!): Staff @aws_cognito_user_pools
+  updateStaff(input: UpdateStaffInput!): Staff @aws_cognito_user_pools
+  createStockEntry(input: CreateStockEntryInput!): StockLedger @aws_cognito_user_pools
+  createSupplier(input: CreateSupplierInput!): Supplier @aws_cognito_user_pools
+  updateSupplier(input: UpdateSupplierInput!): Supplier @aws_cognito_user_pools
+}
+
+type Expense @aws_cognito_user_pools {
+  id: ID!
+  title: String!
+  description: String
+  expenseType: ExpenseType!
+  subCategory: String
+  amount: Float!
+  taxAmount: Float
+  totalAmount: Float
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+  expenseDate: AWSDate!
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+  billImageUrl: String
+  isRecurring: Boolean
+  recurringFrequency: String
+  notes: String
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type ExpenseConnection @aws_cognito_user_pools {
+  items: [Expense]
+  nextToken: String
+}
+
+input CreateExpenseInput {
+  title: String!
+  description: String
+  expenseType: ExpenseType!
+  subCategory: String
+  amount: Float!
+  taxAmount: Float
+  totalAmount: Float
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+  expenseDate: AWSDate!
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+  billImageUrl: String
+  isRecurring: Boolean
+  recurringFrequency: String
+  notes: String
+  status: Status
+}
+
+input UpdateExpenseInput {
+  id: ID!
+  title: String
+  description: String
+  expenseType: ExpenseType
+  subCategory: String
+  amount: Float
+  taxAmount: Float
+  totalAmount: Float
+  paymentMode: PaymentMode
+  paidTo: String
+  referenceNo: String
+  expenseDate: AWSDate
+  dueDate: AWSDate
+  paidAt: AWSDateTime
+  billImageUrl: String
+  isRecurring: Boolean
+  recurringFrequency: String
+  notes: String
+  status: Status
+}
+
+type LoyaltyTransaction @aws_cognito_user_pools {
+  id: ID!
+  customerId: ID!
+  customerName: String
+  orderId: ID
+  txnType: LoyaltyTxnType!
+  points: Int!
+  balanceAfterTxn: Int
+  reason: String
+  expiryDate: AWSDate
+  createdBy: String
+  createdAt: AWSDateTime!
+}
+
+type LoyaltyTransactionConnection @aws_cognito_user_pools {
+  items: [LoyaltyTransaction]
+  nextToken: String
+}
+
+type Offer @aws_cognito_user_pools {
+  id: ID!
+  title: String!
+  description: String
+  code: String!
+  discountType: DiscountType!
+  value: Float!
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+  usageLimit: Int
+  usedCount: Int
+  perCustomerLimit: Int
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+  startDate: AWSDate!
+  endDate: AWSDate!
+  isPublic: Boolean
+  autoApply: Boolean
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type OfferConnection @aws_cognito_user_pools {
+  items: [Offer]
+  nextToken: String
+}
+
+input CreateOfferInput {
+  title: String!
+  description: String
+  code: String!
+  discountType: DiscountType!
+  value: Float!
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+  usageLimit: Int
+  perCustomerLimit: Int
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+  startDate: AWSDate!
+  endDate: AWSDate!
+  isPublic: Boolean
+  autoApply: Boolean
+  status: Status
+}
+
+input UpdateOfferInput {
+  id: ID!
+  title: String
+  description: String
+  code: String
+  discountType: DiscountType
+  value: Float
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+  usageLimit: Int
+  usedCount: Int
+  perCustomerLimit: Int
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+  startDate: AWSDate
+  endDate: AWSDate
+  isPublic: Boolean
+  autoApply: Boolean
+  status: Status
+}
+
+input ValidateOfferInput {
+  code: String!
+  customerId: ID
+  orderAmount: Float!
+}
+
+type OfferRedemption @aws_cognito_user_pools {
+  id: ID!
+  offerId: ID!
+  code: String!
+  orderId: ID
+  customerId: ID
+  customerName: String
+  discountAmount: Float!
+  redeemedAt: AWSDateTime!
+}
+
+type OfferRedemptionConnection @aws_cognito_user_pools {
+  items: [OfferRedemption]
+  nextToken: String
+}
+
+type Order @aws_cognito_user_pools {
+  id: ID!
+  orderNumber: String!
+  invoiceNumber: String
+  customerId: ID
+  customerName: String
+  customerPhone: String
+  subtotal: Float!
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+  paidAmount: Float
+  dueAmount: Float
+  paymentStatus: PaymentStatus!
+  paymentMode: PaymentMode
+  orderStatus: OrderStatus!
+  source: String
+  notes: String
+  tags: [String]
+  totalItems: Int
+  totalQty: Int
+  createdBy: String
+  createdById: ID
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type OrderConnection @aws_cognito_user_pools {
+  items: [Order]
+  nextToken: String
+}
+
+input CreateOrderInput {
+  orderNumber: String!
+  invoiceNumber: String
+  customerId: ID
+  customerName: String
+  customerPhone: String
+  subtotal: Float!
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+  paidAmount: Float
+  dueAmount: Float
+  paymentStatus: PaymentStatus
+  paymentMode: PaymentMode
+  orderStatus: OrderStatus
+  source: String
+  notes: String
+  tags: [String]
+  totalItems: Int
+  totalQty: Int
+}
+
+input UpdateOrderInput {
+  id: ID!
+  customerId: ID
+  customerName: String
+  customerPhone: String
+  subtotal: Float
+  itemDiscount: Float
+  couponDiscount: Float
+  manualDiscount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float
+  paidAmount: Float
+  dueAmount: Float
+  paymentStatus: PaymentStatus
+  paymentMode: PaymentMode
+  orderStatus: OrderStatus
+  notes: String
+  tags: [String]
+}
+
+type OrderItem @aws_cognito_user_pools {
+  id: ID!
+  orderId: ID!
+  productId: ID!
+  productName: String!
+  sku: String
+  barcode: String
+  qty: Int!
+  unitPrice: Float!
+  mrp: Float
+  discountAmount: Float
+  taxPercent: Float
+  taxAmount: Float
+  lineTotal: Float!
+  createdAt: AWSDateTime!
+}
+
+type OrderItemConnection @aws_cognito_user_pools {
+  items: [OrderItem]
+  nextToken: String
+}
+
+type Product @aws_cognito_user_pools {
+  id: ID!
+  name: String!
+  slug: String
+  sku: String!
+  barcode: String
+  categoryId: ID
+  categoryName: String
+  brand: String
+  purchasePrice: Float!
+  sellingPrice: Float!
+  mrp: Float
+  taxPercent: Float
+  currentQty: Int!
+  reservedQty: Int
+  availableQty: Int!
+  reorderLevel: Int
+  stockValue: Float
+  unit: UnitType!
+  imageUrl: String
+  description: String
+  tags: [String]
+  status: ProductStatus!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+input CreateProductInput {
+  name: String!
+  slug: String
+  sku: String!
+  barcode: String
+  categoryId: ID
+  categoryName: String
+  brand: String
+  purchasePrice: Float!
+  sellingPrice: Float!
+  mrp: Float
+  taxPercent: Float
+  stockQty: Int!
+  reservedQty: Int
+  reorderLevel: Int
+  unit: UnitType!
+  imageUrl: String
+  description: String
+  tags: [String]
+  status: ProductStatus
+}
+
+input UpdateProductInput {
+  id: ID!
+  name: String
+  slug: String
+  sku: String
+  barcode: String
+  categoryId: ID
+  categoryName: String
+  brand: String
+  purchasePrice: Float
+  sellingPrice: Float
+  mrp: Float
+  taxPercent: Float
+  stockQty: Int
+  reservedQty: Int
+  reorderLevel: Int
+  unit: UnitType
+  imageUrl: String
+  description: String
+  tags: [String]
+  status: ProductStatus
+}
+
+type ProductConnection @aws_cognito_user_pools {
+  items: [Product]
+  nextToken: String
+}
+
+type ProductCategory @aws_cognito_user_pools {
+  id: ID!
+  name: String!
+  slug: String!
+  code: String
+  parentCategoryId: ID
+  level: Int
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+  productCount: Int
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+input CreateProductCategoryInput {
+  name: String!
+  slug: String!
+  code: String
+  parentCategoryId: ID
+  level: Int
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+  status: Status
+}
+
+input UpdateProductCategoryInput {
+  id: ID!
+  name: String
+  slug: String
+  code: String
+  parentCategoryId: ID
+  level: Int
+  imageUrl: String
+  colorCode: String
+  displayOrder: Int
+  productCount: Int
+  status: Status
+}
+
+type ProductCategoryConnection @aws_cognito_user_pools {
+  items: [ProductCategory]
+  nextToken: String
+}
+
+type Purchase @aws_cognito_user_pools {
+  id: ID!
+  purchaseNumber: String!
+  invoiceNumber: String
+  supplierId: ID!
+  supplierName: String!
+  purchaseDate: AWSDate!
+  expectedDeliveryDate: AWSDate
+  receivedDate: AWSDate
+  subtotal: Float!
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+  paymentStatus: PaymentStatus!
+  paidAmount: Float
+  dueAmount: Float
+  paymentMode: PaymentMode
+  status: String!
+  notes: String
+  attachmentUrls: [String]
+  totalItems: Int
+  totalQty: Int
+  createdBy: String
+  updatedBy: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type PurchaseConnection @aws_cognito_user_pools {
+  items: [Purchase]
+  nextToken: String
+}
+
+input CreatePurchaseInput {
+  purchaseNumber: String!
+  invoiceNumber: String
+  supplierId: ID!
+  supplierName: String!
+  purchaseDate: AWSDate!
+  expectedDeliveryDate: AWSDate
+  subtotal: Float!
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+  paymentStatus: PaymentStatus
+  paidAmount: Float
+  dueAmount: Float
+  paymentMode: PaymentMode
+  status: String
+  notes: String
+  attachmentUrls: [String]
+  totalItems: Int
+  totalQty: Int
+}
+
+input UpdatePurchaseInput {
+  id: ID!
+  invoiceNumber: String
+  purchaseDate: AWSDate
+  expectedDeliveryDate: AWSDate
+  receivedDate: AWSDate
+  subtotal: Float
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float
+  paymentStatus: PaymentStatus
+  paidAmount: Float
+  dueAmount: Float
+  paymentMode: PaymentMode
+  status: String
+  notes: String
+  attachmentUrls: [String]
+  totalItems: Int
+  totalQty: Int
+}
+
+type PurchaseItem @aws_cognito_user_pools {
+  id: ID!
+  purchaseId: ID!
+  productId: ID!
+  productName: String!
+  sku: String
+  qtyOrdered: Int!
+  qtyReceived: Int
+  unitCost: Float!
+  taxPercent: Float
+  discountAmount: Float
+  lineTotal: Float!
+  createdAt: AWSDateTime!
+}
+
+type PurchaseItemConnection @aws_cognito_user_pools {
+  items: [PurchaseItem]
+  nextToken: String
+}
+
+input AddPurchaseItemInput {
+  purchaseId: ID!
+  productId: ID!
+  productName: String!
+  sku: String
+  qtyOrdered: Int!
+  qtyReceived: Int
+  unitCost: Float!
+  taxPercent: Float
+  discountAmount: Float
+  lineTotal: Float!
+}
+
+type Staff @aws_cognito_user_pools {
+  id: ID!
+  employeeCode: String
+  fullName: String!
+  firstName: String
+  lastName: String
+  phone: String!
+  email: String
+  gender: String
+  role: StaffRole!
+  department: String
+  designation: String
+  joiningDate: AWSDate!
+  reportingTo: ID
+  salaryType: String
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+  canLogin: Boolean
+  username: String
+  pinCode: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+  attendancePercent: Float
+  totalLeavesTaken: Int
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type StaffConnection @aws_cognito_user_pools {
+  items: [Staff]
+  nextToken: String
+}
+
+input CreateStaffInput {
+  employeeCode: String
+  fullName: String!
+  firstName: String
+  lastName: String
+  phone: String!
+  email: String
+  gender: String
+  role: StaffRole!
+  department: String
+  designation: String
+  joiningDate: AWSDate!
+  salaryType: String
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+  canLogin: Boolean
+  username: String
+  pinCode: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+  status: Status
+}
+
+input UpdateStaffInput {
+  id: ID!
+  employeeCode: String
+  fullName: String
+  firstName: String
+  lastName: String
+  phone: String
+  email: String
+  gender: String
+  role: StaffRole
+  department: String
+  designation: String
+  salaryType: String
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+  canLogin: Boolean
+  username: String
+  pinCode: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+  status: Status
+}
+
+type StockLedger @aws_cognito_user_pools {
+  id: ID!
+  productId: ID!
+  productName: String!
+  sku: String
+  categoryId: ID
+  categoryName: String
+  txnType: StockTxnType!
+  direction: String!
+  qty: Int!
+  beforeQty: Int!
+  afterQty: Int!
+  unitCost: Float
+  totalValue: Float
+  referenceId: ID
+  referenceType: String
+  referenceNumber: String
+  reason: String
+  notes: String
+  batchNumber: String
+  expiryDate: AWSDate
+  createdAt: AWSDateTime!
+  createdBy: String
+}
+
+type StockLedgerConnection @aws_cognito_user_pools {
+  items: [StockLedger]
+  nextToken: String
+}
+
+input CreateStockEntryInput {
+  productId: ID!
+  productName: String!
+  sku: String
+  categoryId: ID
+  categoryName: String
+  txnType: StockTxnType!
+  direction: String!
+  qty: Int!
+  beforeQty: Int!
+  afterQty: Int!
+  unitCost: Float
+  totalValue: Float
+  referenceId: ID
+  referenceType: String
+  referenceNumber: String
+  reason: String
+  notes: String
+  batchNumber: String
+  expiryDate: AWSDate
+}
+
+type Supplier @aws_cognito_user_pools {
+  id: ID!
+  supplierCode: String
+  name: String!
+  contactPerson: String
+  phone: String!
+  alternatePhone: String
+  email: String
+  website: String
+  gstNumber: String
+  panNumber: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+  currentPayable: Float
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+  totalPurchases: Float
+  totalOrders: Int
+  lastPurchaseAt: AWSDateTime
+  rating: Float
+  notes: String
+  documentUrls: [String]
+  status: Status!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type SupplierConnection @aws_cognito_user_pools {
+  items: [Supplier]
+  nextToken: String
+}
+
+input CreateSupplierInput {
+  supplierCode: String
+  name: String!
+  contactPerson: String
+  phone: String!
+  alternatePhone: String
+  email: String
+  website: String
+  gstNumber: String
+  panNumber: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+  notes: String
+  documentUrls: [String]
+  status: Status
+}
+
+input UpdateSupplierInput {
+  id: ID!
+  supplierCode: String
+  name: String
+  contactPerson: String
+  phone: String
+  alternatePhone: String
+  email: String
+  website: String
+  gstNumber: String
+  panNumber: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  country: String
+  creditDays: Int
+  paymentTerms: String
+  openingBalance: Float
+  currentPayable: Float
+  suppliedCategories: [String]
+  suppliedBrands: [String]
+  rating: Float
+  notes: String
+  documentUrls: [String]
+  status: Status
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+}

@@ -1,0 +1,151 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: AppSync API for studio
+
+Parameters:
+  Environment:
+    Type: String
+    Default: develop
+  StackName:
+    Type: String
+    Default: studio
+  LogLevel:
+    Type: String
+    Default: INFO
+  CommonLambdaLayer:
+    Type: String
+  LoggerLayer:
+    Type: String
+  DynamoDBLayer:
+    Type: String
+  AdminUserPoolId:
+    Type: String
+  CustomerTableName:
+    Type: String
+  LoyaltyTransactionTableName:
+    Type: String
+  OfferTableName:
+    Type: String
+  OfferRedemptionTableName:
+    Type: String
+  ExpenseTableName:
+    Type: String
+  PurchaseTableName:
+    Type: String
+  PurchaseItemTableName:
+    Type: String
+  SupplierTableName:
+    Type: String
+  StaffTableName:
+    Type: String
+  ProductsTableName:
+    Type: String
+  ProductCategoryTableName:
+    Type: String
+  StockLedgerTableName:
+    Type: String
+  OrderTableName:
+    Type: String
+  OrderItemTableName:
+    Type: String
+
+Resources:
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${StackName}-appsync-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess
+        - arn:aws:iam::aws:policy/AmazonCognitoPowerUser
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+
+  AppSyncLambdaInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service: appsync.amazonaws.com
+        Version: "2012-10-17"
+      Policies:
+        - PolicyName: LambdaInvokePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource: "*"
+
+  DynamodbServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service: appsync.amazonaws.com
+        Version: "2012-10-17"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+
+  GraphQLAPI:
+    Type: AWS::Serverless::GraphQLApi
+    Properties:
+      Name: !Sub "${StackName}-graphql-api"
+      SchemaUri: ./schema.graphql
+      Auth:
+        Type: API_KEY
+        Additional:
+          - Type: AMAZON_COGNITO_USER_POOLS
+            UserPool:
+              AwsRegion: !Ref AWS::Region
+              UserPoolId: !Ref AdminUserPoolId
+              DefaultAction: ALLOW
+      ApiKeys:
+        AppSyncKey:
+          ApiKeyId: !Sub "${StackName}-api-key"
+
+  AdminStack:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location: ./stacks/adminStack.yaml
+      Parameters:
+        Environment: !Ref Environment
+        StackName: !Ref StackName
+        LogLevel: !Ref LogLevel
+        LambdaRoleArn: !GetAtt LambdaRole.Arn
+        GraphQLApiId: !GetAtt GraphQLAPI.ApiId
+        AppSyncLambdaInvokeRoleArn: !GetAtt AppSyncLambdaInvokeRole.Arn
+        CommonLambdaLayer: !Ref CommonLambdaLayer
+        LoggerLayer: !Ref LoggerLayer
+        DynamoDBLayer: !Ref DynamoDBLayer
+        CustomerTableName: !Ref CustomerTableName
+        LoyaltyTransactionTableName: !Ref LoyaltyTransactionTableName
+        OfferTableName: !Ref OfferTableName
+        OfferRedemptionTableName: !Ref OfferRedemptionTableName
+        ExpenseTableName: !Ref ExpenseTableName
+        PurchaseTableName: !Ref PurchaseTableName
+        PurchaseItemTableName: !Ref PurchaseItemTableName
+        SupplierTableName: !Ref SupplierTableName
+        StaffTableName: !Ref StaffTableName
+        ProductsTableName: !Ref ProductsTableName
+        ProductCategoryTableName: !Ref ProductCategoryTableName
+        StockLedgerTableName: !Ref StockLedgerTableName
+        OrderTableName: !Ref OrderTableName
+        OrderItemTableName: !Ref OrderItemTableName

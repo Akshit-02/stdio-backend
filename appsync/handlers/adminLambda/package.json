@@ -1,0 +1,18 @@
+{
+  "name": "applambda",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "crypto": "^1.0.1",
+    "mongodb": "^6.20.0",
+    "nodemailer": "^7.0.6",
+    "uuid": "^13.0.0"
+  }
+}

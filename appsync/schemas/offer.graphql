@@ -1,0 +1,122 @@
+type Offer @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  title: String!
+  description: String
+  code: String!
+
+  # Discount
+  discountType: DiscountType!
+  value: Float!
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+
+  # Usage Rules
+  usageLimit: Int
+  usedCount: Int
+  perCustomerLimit: Int
+
+  # Scope
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+
+  # Dates
+  startDate: AWSDate!
+  endDate: AWSDate!
+
+  # Visibility
+  isPublic: Boolean
+  autoApply: Boolean
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type OfferConnection @aws_cognito_user_pools {
+  items: [Offer]
+  nextToken: String
+}
+
+input CreateOfferInput {
+  title: String!
+  description: String
+  code: String!
+
+  discountType: DiscountType!
+  value: Float!
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+
+  usageLimit: Int
+  perCustomerLimit: Int
+
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+
+  startDate: AWSDate!
+  endDate: AWSDate!
+
+  isPublic: Boolean
+  autoApply: Boolean
+
+  status: Status
+}
+
+input UpdateOfferInput {
+  id: ID!
+
+  title: String
+  description: String
+  code: String
+
+  discountType: DiscountType
+  value: Float
+  maxDiscountAmount: Float
+  minOrderAmount: Float
+
+  usageLimit: Int
+  usedCount: Int
+  perCustomerLimit: Int
+
+  applicableCategoryIds: [ID]
+  applicableProductIds: [ID]
+  applicableCustomerTags: [String]
+
+  startDate: AWSDate
+  endDate: AWSDate
+
+  isPublic: Boolean
+  autoApply: Boolean
+
+  status: Status
+}
+
+input ValidateOfferInput {
+  code: String!
+  customerId: ID
+  orderAmount: Float!
+}
+
+type Query {
+  getOffer(id: ID!): Offer @aws_cognito_user_pools
+
+  listOffers(limit: Int, nextToken: String): OfferConnection
+    @aws_cognito_user_pools
+
+  validateOffer(input: ValidateOfferInput!): Offer @aws_cognito_user_pools
+}
+
+type Mutation {
+  createOffer(input: CreateOfferInput!): Offer @aws_cognito_user_pools
+
+  updateOffer(input: UpdateOfferInput!): Offer @aws_cognito_user_pools
+}

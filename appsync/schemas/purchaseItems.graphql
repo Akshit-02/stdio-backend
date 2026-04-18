@@ -1,0 +1,54 @@
+type PurchaseItem @aws_cognito_user_pools {
+  id: ID!
+  purchaseId: ID!
+
+  productId: ID!
+  productName: String!
+  sku: String
+
+  qtyOrdered: Int!
+  qtyReceived: Int
+
+  unitCost: Float!
+  taxPercent: Float
+  discountAmount: Float
+
+  lineTotal: Float!
+
+  createdAt: AWSDateTime!
+}
+
+type PurchaseItemConnection @aws_cognito_user_pools {
+  items: [PurchaseItem]
+  nextToken: String
+}
+
+input AddPurchaseItemInput {
+  purchaseId: ID!
+
+  productId: ID!
+  productName: String!
+  sku: String
+
+  qtyOrdered: Int!
+  qtyReceived: Int
+
+  unitCost: Float!
+  taxPercent: Float
+  discountAmount: Float
+
+  lineTotal: Float!
+}
+
+type Query {
+  getPurchaseItems(
+    purchaseId: ID!
+    limit: Int
+    nextToken: String
+  ): PurchaseItemConnection @aws_cognito_user_pools
+}
+
+type Mutation {
+  addPurchaseItem(input: AddPurchaseItemInput!): PurchaseItem
+    @aws_cognito_user_pools
+}

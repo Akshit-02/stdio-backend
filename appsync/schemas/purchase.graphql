@@ -1,0 +1,124 @@
+type Purchase @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  purchaseNumber: String!
+  invoiceNumber: String
+  supplierId: ID!
+  supplierName: String!
+
+  # Dates
+  purchaseDate: AWSDate!
+  expectedDeliveryDate: AWSDate
+  receivedDate: AWSDate
+
+  # Amounts
+  subtotal: Float!
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+
+  # Payment
+  paymentStatus: PaymentStatus!
+  paidAmount: Float
+  dueAmount: Float
+  paymentMode: PaymentMode
+
+  # Status
+  status: String! # DRAFT / ORDERED / PARTIAL_RECEIVED / RECEIVED / CANCELLED
+  # Notes
+  notes: String
+  attachmentUrls: [String]
+
+  # Stats
+  totalItems: Int
+  totalQty: Int
+
+  # Audit
+  createdBy: String
+  updatedBy: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type PurchaseConnection @aws_cognito_user_pools {
+  items: [Purchase]
+  nextToken: String
+}
+
+input CreatePurchaseInput {
+  purchaseNumber: String!
+  invoiceNumber: String
+
+  supplierId: ID!
+  supplierName: String!
+
+  purchaseDate: AWSDate!
+  expectedDeliveryDate: AWSDate
+
+  subtotal: Float!
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float!
+
+  paymentStatus: PaymentStatus
+  paidAmount: Float
+  dueAmount: Float
+
+  paymentMode: PaymentMode
+
+  status: String
+
+  notes: String
+  attachmentUrls: [String]
+
+  totalItems: Int
+  totalQty: Int
+}
+
+input UpdatePurchaseInput {
+  id: ID!
+
+  invoiceNumber: String
+
+  purchaseDate: AWSDate
+  expectedDeliveryDate: AWSDate
+  receivedDate: AWSDate
+
+  subtotal: Float
+  discountAmount: Float
+  taxAmount: Float
+  shippingCharge: Float
+  roundOff: Float
+  finalAmount: Float
+
+  paymentStatus: PaymentStatus
+  paidAmount: Float
+  dueAmount: Float
+  paymentMode: PaymentMode
+
+  status: String
+
+  notes: String
+  attachmentUrls: [String]
+
+  totalItems: Int
+  totalQty: Int
+}
+
+type Query {
+  getPurchase(id: ID!): Purchase @aws_cognito_user_pools
+
+  listPurchases(limit: Int, nextToken: String): PurchaseConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createPurchase(input: CreatePurchaseInput!): Purchase @aws_cognito_user_pools
+
+  updatePurchase(input: UpdatePurchaseInput!): Purchase @aws_cognito_user_pools
+}

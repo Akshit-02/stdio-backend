@@ -1,0 +1,170 @@
+type Staff @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  employeeCode: String
+  fullName: String!
+  firstName: String
+  lastName: String
+  phone: String!
+  email: String
+  gender: String
+
+  # Job Info
+  role: StaffRole!
+  department: String
+  designation: String
+  joiningDate: AWSDate!
+  reportingTo: ID
+
+  # Salary
+  salaryType: String # MONTHLY / DAILY / HOURLY
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+
+  # Work Schedule
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+
+  # Access
+  canLogin: Boolean
+  username: String
+  pinCode: String
+
+  # Identity / Address
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+
+  # Documents
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+
+  # Stats
+  attendancePercent: Float
+  totalLeavesTaken: Int
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type StaffConnection @aws_cognito_user_pools {
+  items: [Staff]
+  nextToken: String
+}
+
+input CreateStaffInput {
+  employeeCode: String
+  fullName: String!
+  firstName: String
+  lastName: String
+  phone: String!
+  email: String
+  gender: String
+
+  role: StaffRole!
+  department: String
+  designation: String
+  joiningDate: AWSDate!
+
+  salaryType: String
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+
+  canLogin: Boolean
+  username: String
+  pinCode: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+
+  emergencyContactName: String
+  emergencyContactPhone: String
+
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+
+  status: Status
+}
+
+input UpdateStaffInput {
+  id: ID!
+
+  employeeCode: String
+  fullName: String
+  firstName: String
+  lastName: String
+  phone: String
+  email: String
+  gender: String
+
+  role: StaffRole
+  department: String
+  designation: String
+
+  salaryType: String
+  baseSalary: Float
+  hourlyRate: Float
+  overtimeRate: Float
+
+  shiftName: String
+  shiftStartTime: String
+  shiftEndTime: String
+  weeklyOffDays: [String]
+
+  canLogin: Boolean
+  username: String
+  pinCode: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+
+  emergencyContactName: String
+  emergencyContactPhone: String
+
+  aadhaarNumber: String
+  panNumber: String
+  documentUrls: [String]
+
+  status: Status
+}
+
+type Query {
+  getStaff(id: ID!): Staff @aws_cognito_user_pools
+
+  listStaff(limit: Int, nextToken: String): StaffConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createStaff(input: CreateStaffInput!): Staff @aws_cognito_user_pools
+
+  updateStaff(input: UpdateStaffInput!): Staff @aws_cognito_user_pools
+}

@@ -1,0 +1,122 @@
+type Customer @aws_cognito_user_pools {
+  id: ID!
+
+  # Basic Info
+  name: String!
+  phone: String!
+  email: String
+  gender: String
+
+  # Address
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+
+  # Personal
+  birthday: AWSDate
+  anniversary: AWSDate
+
+  # Business Stats
+  totalSpent: Float
+  totalOrders: Int
+  avgOrderValue: Float
+  lastOrderAt: AWSDateTime
+  visitCount: Int
+
+  # Loyalty
+  loyaltyPoints: Int
+  loyaltyTier: String
+  lifetimeEarnedPoints: Int
+  lifetimeRedeemedPoints: Int
+
+  # Tags
+  tags: [String]
+
+  # Marketing
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+
+  # Status
+  status: Status!
+
+  # Audit
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  createdBy: String
+  updatedBy: String
+}
+
+type CustomerConnection @aws_cognito_user_pools {
+  items: [Customer]
+  nextToken: String
+}
+
+# ---------------------------------------------------
+# INPUTS
+# ---------------------------------------------------
+
+input CreateCustomerInput {
+  name: String!
+  phone: String!
+  email: String
+  gender: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+
+  birthday: AWSDate
+  anniversary: AWSDate
+
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+
+  tags: [String]
+
+  status: Status
+}
+
+input UpdateCustomerInput {
+  id: ID!
+
+  name: String
+  phone: String
+  email: String
+  gender: String
+
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  pincode: String
+
+  birthday: AWSDate
+  anniversary: AWSDate
+
+  loyaltyPoints: Int
+  loyaltyTier: String
+
+  tags: [String]
+
+  whatsappOptIn: Boolean
+  smsOptIn: Boolean
+
+  status: Status
+}
+
+type Query {
+  getCustomer(id: ID!): Customer @aws_cognito_user_pools
+
+  listCustomers(limit: Int, nextToken: String): CustomerConnection
+    @aws_cognito_user_pools
+}
+
+type Mutation {
+  createCustomer(input: CreateCustomerInput!): Customer @aws_cognito_user_pools
+
+  updateCustomer(input: UpdateCustomerInput!): Customer @aws_cognito_user_pools
+}
